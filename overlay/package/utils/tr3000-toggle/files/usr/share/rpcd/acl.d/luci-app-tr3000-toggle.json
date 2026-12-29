@@ -1,0 +1,7 @@
+{
+  "luci-app-tr3000-toggle": {
+    "description": "Configure TR3000 buttons",
+    "read": { "uci": ["tr3000-toggle"] },
+    "write": { "uci": ["tr3000-toggle"] }
+  }
+}

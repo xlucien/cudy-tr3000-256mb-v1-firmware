@@ -1,0 +1,4 @@
+#!/bin/sh
+# Optional GPIO0 LOW hook. Rename to "low" and chmod 0755 to activate.
+logger -t tr3000-toggle-hook 'GPIO0 low hook'
+

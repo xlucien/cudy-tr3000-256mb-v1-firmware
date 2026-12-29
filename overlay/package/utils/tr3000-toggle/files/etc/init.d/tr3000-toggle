@@ -1,0 +1,27 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+STOP=10
+
+install_reset_handler() {
+	local reset='/etc/rc.button/reset'
+	local backup='/etc/rc.button/reset.tr3000-stock'
+	local custom='/usr/libexec/tr3000-reset-button'
+
+	[ -x "$custom" ] || return 0
+	cmp -s "$reset" "$custom" && return 0
+	[ ! -e "$reset" ] || [ -e "$backup" ] || cp "$reset" "$backup"
+	cp "$custom" "$reset"
+	chmod 0755 "$reset"
+}
+
+start() {
+	install_reset_handler
+	# One read at boot; subsequent changes arrive through gpio-button-hotplug.
+	/usr/sbin/tr3000-toggle-sync
+}
+
+reload() {
+	install_reset_handler
+	/usr/sbin/tr3000-toggle-sync
+}

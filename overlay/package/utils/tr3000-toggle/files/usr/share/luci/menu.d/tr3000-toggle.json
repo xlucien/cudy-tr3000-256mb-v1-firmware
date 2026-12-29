@@ -1,0 +1,36 @@
+{
+  "admin/system/tr3000-toggle": {
+    "title": "按键控制",
+    "order": 86,
+    "action": {
+      "type": "view",
+      "path": "tr3000-toggle"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-tr3000-toggle"
+      ],
+      "uci": {
+        "tr3000-toggle": true
+      }
+    }
+  },
+  "admin/system/tr3000-toggle/api": {
+    "action": {
+      "type": "function",
+      "module": "luci.controller.tr3000_toggle",
+      "function": "action_api"
+    }
+  },
+  "admin/system/tr3000-toggle/api/write": {
+    "action": {
+      "type": "function",
+      "module": "luci.controller.tr3000_toggle",
+      "function": "action_api",
+      "parameters": [
+        true
+      ],
+      "post": true
+    }
+  }
+}

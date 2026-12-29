@@ -1,0 +1,101 @@
+name: TR3000 256MB v1 firmware
+on:
+  workflow_dispatch:
+    inputs:
+      mini_only:
+        description: 'Build and verify MINI without publishing'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 2 1 * *'
+permissions:
+  contents: read
+concurrency:
+  group: tr3000-firmware
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.upstream.outputs.sha }}
+      tag: ${{ steps.upstream.outputs.tag }}
+      needed: ${{ steps.upstream.outputs.needed }}
+      stamp: ${{ steps.upstream.outputs.stamp }}
+    steps:
+      - id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote https://github.com/chasey-dev/immortalwrt-mt798x-rebase.git refs/heads/25.12 | cut -f1)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          tag="tr3000-256mb-v1-$sha"
+          tags=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')
+          needed=true
+          if grep -Fxq "$tag" <<<"$tags"; then needed=false; fi
+          printf 'sha=%s\ntag=%s\nneeded=%s\nstamp=%s\n' "$sha" "$tag" "$needed" "$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+  mini:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    uses: ./.github/workflows/variant.yml
+    with:
+      variant: MINI
+      config: mini
+      sha: ${{ needs.check.outputs.sha }}
+      stamp: ${{ needs.check.outputs.stamp }}
+  variants:
+    needs: [check, mini]
+    if: github.event.inputs.mini_only != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: NOPROXY, config: noproxy}
+          - {variant: HONK, config: honk}
+          - {variant: 'PW&猫咪', config: pw-openclash}
+          - {variant: DAED, config: daed}
+    uses: ./.github/workflows/variant.yml
+    with:
+      variant: ${{ matrix.variant }}
+      config: ${{ matrix.config }}
+      sha: ${{ needs.check.outputs.sha }}
+      stamp: ${{ needs.check.outputs.stamp }}
+    secrets:
+      prebuilt_url: ${{ secrets.TR3000_PREBUILT_URL }}
+  publish:
+    needs: [check, mini, variants]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          path: release
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          SOURCE: ${{ needs.check.outputs.sha }}
+          STAMP: ${{ needs.check.outputs.stamp }}
+        run: |
+          set -euo pipefail
+          cd release
+          shopt -s nullglob
+          zips=(*.zip)
+          [[ ${#zips[@]} == 5 ]]
+          for variant in MINI NOPROXY HONK 'PW&猫咪' DAED; do
+            [[ -f "ImmortalWrt-25.12-Cudy TR3000 256MB-$variant-$STAMP.zip" ]]
+          done
+          [[ $(sort -u kernel-*.txt | wc -l) == 1 ]]
+          kernel=$(cat kernel-mini.txt)
+          [[ "$kernel" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha256sum -- "${zips[@]}" > SHA256SUMS
+          printf '机型：Cudy TR3000 256MB v1 (R103)\n\n源码：chasey-dev/immortalwrt-mt798x-rebase@%s\n\n内核：Linux %s，已验证 BTF 和闭源 Wi-Fi 6 软件包。\n\nMINI 不内置按键控制，其他四版内置。每个 ZIP 含升级 BIN 和软件包清单。\n' "$SOURCE" "$kernel" > notes.md
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -Fxq true; then
+            gh release upload "$TAG" --clobber -- "${zips[@]}" SHA256SUMS
+          else
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "TR3000 256MB v1 — $STAMP · Linux $kernel" --notes-file notes.md -- "${zips[@]}" SHA256SUMS
+          fi
+          gh release edit "$TAG" --draft=false --latest

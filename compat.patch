@@ -1,0 +1,98 @@
+diff --git a/config/Config-kernel.in b/config/Config-kernel.in
+index b2bc6c6b27..e5f2276590 100644
+--- a/config/Config-kernel.in
++++ b/config/Config-kernel.in
+@@ -450,7 +450,7 @@ config KERNEL_DEBUG_INFO_BTF
+ 	  Required to run BPF CO-RE applications.
+ 
+ config KERNEL_DEBUG_INFO_BTF_MODULES
+-	def_bool y
++	bool "Enable BTF type information for modules"
+ 	depends on KERNEL_DEBUG_INFO_BTF
+ 
+ config KERNEL_MODULE_ALLOW_BTF_MISMATCH
+diff --git a/feeds.conf.default b/feeds.conf.default
+index 1306622e6f..cead8a51c9 100644
+--- a/feeds.conf.default
++++ b/feeds.conf.default
+@@ -3,3 +3,4 @@ src-git luci https://github.com/immortalwrt/luci.git;openwrt-25.12
+ src-git routing https://github.com/openwrt/routing.git;openwrt-25.12
+ src-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12
+ src-git video https://github.com/openwrt/video.git;openwrt-25.12
++src-git istore https://github.com/linkease/istore.git;main
+diff --git a/include/package-pack.mk b/include/package-pack.mk
+index 369c0dc3d1..06a017ccc8 100644
+--- a/include/package-pack.mk
++++ b/include/package-pack.mk
+@@ -606,6 +606,9 @@ else
+ 	  --info "depends:$$(foreach depends,$$(subst $$(comma),$$(space),$$(subst $$(space),,$$(subst $$(paren_right),,$$(subst $$(paren_left),,$$(Package/$(1)/DEPENDS))))),$$(depends))" \
+ 	  --files "$$(IDIR_$(1))" \
+ 	  --output "$$(PACK_$(1))"
++ifneq ($(PREBUILT_KENZO_APK),)
++	$(CP) "$(PREBUILT_KENZO_APK)" "$$(PACK_$(1))"
++endif
+ endif
+ 
+ 	@[ -f $$(PACK_$(1)) ]
+diff --git a/package/utils/e2fsprogs/Makefile b/package/utils/e2fsprogs/Makefile
+index 3ceb7b5c84..d3fe243582 100644
+--- a/package/utils/e2fsprogs/Makefile
++++ b/package/utils/e2fsprogs/Makefile
+@@ -159,6 +159,9 @@ endef
+ 
+ TARGET_CFLAGS += $(FPIC)
+ 
++# e2fsprogs uses LD as a compiler driver for programs relinked during install.
++MAKE_INSTALL_FLAGS += LD="$(TARGET_CC)"
++
+ CONFIGURE_ARGS += \
+ 	--disable-testio-debug \
+ 	--enable-elf-shlibs	\
+diff --git a/package/utils/lua/patches/050-honor-cflags.patch b/package/utils/lua/patches/050-honor-cflags.patch
+index d221c4ee9e..d96b704326 100644
+--- a/package/utils/lua/patches/050-honor-cflags.patch
++++ b/package/utils/lua/patches/050-honor-cflags.patch
+@@ -5,7 +5,7 @@
+  
+  $(LUA_SO): $(CORE_O) $(LIB_O)
+ -	$(CC) -o $@.$(PKG_VERSION) -Wl,-Bsymbolic-functions -shared -Wl,-soname="$@.$(PKG_VERSION)" $?
+-+	$(CC) -o $@.$(PKG_VERSION) -Wl,-Bsymbolic-functions $(MYLDFLAGS) -shared -Wl,-soname="$@.$(PKG_VERSION)" $?
+++	$(CC) -o $@.$(PKG_VERSION) -Wl,-Bsymbolic-functions $(MYLDFLAGS) -shared -Wl,-soname="$@.$(PKG_VERSION)" $^
+  	ln -fs $@.$(PKG_VERSION) $@
+  
+  $(LUA_T): $(LUA_O) $(LUA_SO)
+diff --git a/package/utils/lua5.3/Makefile b/package/utils/lua5.3/Makefile
+index db97c69d6e..18bfee1551 100644
+--- a/package/utils/lua5.3/Makefile
++++ b/package/utils/lua5.3/Makefile
+@@ -15,7 +15,7 @@ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://www.lua.org/ftp/ \
+ 	https://www.tecgraf.puc-rio.br/lua/ftp/
+ PKG_HASH:=0c2eed3f960446e1a3e4b9a1ca2f3ff893b6ce41942cf54d5dd59ab4b3b058ac
+-PKG_BUILD_PARALLEL:=1
++PKG_BUILD_PARALLEL:=0
+ 
+ PKG_LICENSE:=MIT
+ PKG_LICENSE_FILES:=COPYRIGHT
+@@ -86,7 +86,7 @@ define Build/Compile
+ 		RANLIB="$(TARGET_CROSS)ranlib" \
+ 		INSTALL_ROOT=/usr \
+ 		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS)" \
+-		MYLDFLAGS="$(TARGET_LDFLAGS)" \
++		MYLDFLAGS="$(filter-out -Wl$(comma)-Bsymbolic-functions,$(TARGET_LDFLAGS))" \
+ 		PKG_VERSION=$(PKG_VERSION) \
+ 		linux
+ 	rm -rf $(PKG_INSTALL_DIR)
+diff --git a/package/utils/lua5.3/patches/020-shared_liblua.patch b/package/utils/lua5.3/patches/020-shared_liblua.patch
+index 66666133b6..634053de3c 100644
+--- a/package/utils/lua5.3/patches/020-shared_liblua.patch
++++ b/package/utils/lua5.3/patches/020-shared_liblua.patch
+@@ -304,7 +304,7 @@
+ -$(LUA_T): $(LUA_O) $(LUA_A)
+ -	$(CC) -o $@ $(LDFLAGS) $(LUA_O) $(LUA_A) $(LIBS)
+ +$(LUA_SO): $(CORE_O) $(LIB_O)
+-+	$(CC) -o $@ $(MYLDFLAGS) -Wl,-Bsymbolic-functions -shared -Wl,-soname="$@" $?
+++	$(CC) -o $@ $(MYLDFLAGS) -shared -Wl,-soname="$@" $?
+ +	ln -fs $@ liblua$V.so.0.0
+ +	ln -fs $@ liblua$V.so.0
+ +	ln -fs $@ liblua$V.so

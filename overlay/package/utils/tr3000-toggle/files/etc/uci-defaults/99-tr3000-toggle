@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# Image-builder installations skip package postinst while assembling rootfs.
+# Complete the device-specific setup on the first boot instead.
+reset='/etc/rc.button/reset'
+backup='/etc/rc.button/reset.tr3000-stock'
+custom='/usr/libexec/tr3000-reset-button'
+
+if [ -x "$custom" ] && ! cmp -s "$reset" "$custom"; then
+	[ ! -e "$reset" ] || [ -e "$backup" ] || cp "$reset" "$backup"
+	cp "$custom" "$reset"
+	chmod 0755 "$reset"
+fi
+
+/etc/init.d/tr3000-toggle enable
+/etc/init.d/tr3000-toggle restart
+rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
+/etc/init.d/rpcd reload 2>/dev/null || true
+
+exit 0
