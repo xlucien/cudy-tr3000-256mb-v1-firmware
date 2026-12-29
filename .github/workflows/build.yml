@@ -1,4 +1,4 @@
-name: TR3000 256MB v1 firmware
+name: Cudy TR3000 256MB v1 firmware
 on:
   workflow_dispatch:
     inputs:
@@ -96,6 +96,6 @@ jobs:
           if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -Fxq true; then
             gh release upload "$TAG" --clobber -- "${zips[@]}" SHA256SUMS
           else
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "TR3000 256MB v1 — $STAMP · Linux $kernel" --notes-file notes.md -- "${zips[@]}" SHA256SUMS
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Cudy TR3000 256MB v1 — $STAMP · Linux $kernel" --notes-file notes.md -- "${zips[@]}" SHA256SUMS
           fi
           gh release edit "$TAG" --draft=false --latest
