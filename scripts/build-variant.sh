@@ -27,7 +27,7 @@ if [[ "$VARIANT" != MINI ]]; then
     if [[ -L "$path" ]]; then rm -- "$path"; fi
   done
 fi
-cp "$project/configs/$PROFILE.config" .config
+cp "$project/configs/$FIRMWARE_PROFILE.config" .config
 sed -i '/^CONFIG_PACKAGE_tr3000-toggle=/d; /^# CONFIG_PACKAGE_tr3000-toggle is not set$/d' .config
 if [[ "$VARIANT" == MINI ]]; then
   echo '# CONFIG_PACKAGE_tr3000-toggle is not set' >> .config
@@ -39,4 +39,4 @@ grep -Fx CONFIG_KERNEL_DEBUG_INFO_BTF=y .config
 grep -Fx CONFIG_TARGET_mediatek_filogic_DEVICE_cudy_tr3000-256mb-v1=y .config
 grep -Fx CONFIG_PACKAGE_kmod-mt_wifi=y .config
 make -j"$(nproc)"
-python3 "$project/scripts/package-firmware.py" "$VARIANT"
+PROFILE="$FIRMWARE_PROFILE" python3 "$project/scripts/package-firmware.py" "$VARIANT"
