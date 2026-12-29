@@ -7,7 +7,7 @@ MINI 镜像检查通过后编译 NOPROXY、HONK、PW&猫咪、DAED。五版均�
 ## 启用
 
 1. 将本项目提交到用于发布固件的 GitHub 仓库默认分支。
-2. 将本地 `tr3000-prebuilt.tar.gz` 放在有授权的 HTTPS 下载位置，将下载地址设为 Actions Secret `TR3000_PREBUILT_URL`。预编译包不提交进仓库。工作流先核对 SHA-256，再解包。
+2. Actions 使用只读部署密钥读取私有预编译依赖仓库，解包前校验 SHA-256。
 3. 在 Actions 手动运行一次 **TR3000 256MB v1 firmware**，首次成功后，以后的月度检查会跳过已经发布的源码提交。
 4. 分享公开仓库的 `/releases/latest`。公开发布前核对驱动和预编译包的再分发许可。
 

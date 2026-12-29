@@ -62,7 +62,7 @@ jobs:
       sha: ${{ needs.check.outputs.sha }}
       stamp: ${{ needs.check.outputs.stamp }}
     secrets:
-      prebuilt_url: ${{ secrets.TR3000_PREBUILT_URL }}
+      build_inputs_key: ${{ secrets.BUILD_INPUTS_KEY }}
   publish:
     needs: [check, mini, variants]
     runs-on: ubuntu-24.04
