@@ -53,7 +53,8 @@ jobs:
         include:
           - {variant: NOPROXY, config: noproxy}
           - {variant: HONK, config: honk}
-          - {variant: 'PW&猫咪', config: pw-openclash}
+          - {variant: PW, config: pw}
+          - {variant: OPENCLASH, config: openclash}
           - {variant: DAED, config: daed}
     uses: ./.github/workflows/variant.yml
     with:
@@ -84,15 +85,15 @@ jobs:
           cd release
           shopt -s nullglob
           zips=(*.zip)
-          [[ ${#zips[@]} == 5 ]]
-          for variant in MINI NOPROXY HONK 'PW&猫咪' DAED; do
+          [[ ${#zips[@]} == 6 ]]
+          for variant in MINI NOPROXY HONK PW OPENCLASH DAED; do
             [[ -f "ImmortalWrt-25.12-Cudy TR3000 256MB-$variant-$STAMP.zip" ]]
           done
           [[ $(sort -u kernel-*.txt | wc -l) == 1 ]]
           kernel=$(cat kernel-mini.txt)
           [[ "$kernel" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha256sum -- "${zips[@]}" > SHA256SUMS
-          printf '机型：Cudy TR3000 256MB v1 (R103)\n\n源码：chasey-dev/immortalwrt-mt798x-rebase@%s\n\n内核：Linux %s，已验证 BTF 和闭源 Wi-Fi 6 软件包。\n\nMINI 不内置按键控制，其他四版内置。每个 ZIP 含升级 BIN 和软件包清单。\n' "$SOURCE" "$kernel" > notes.md
+          printf '机型：Cudy TR3000 256MB v1 (R103)\n\n源码：chasey-dev/immortalwrt-mt798x-rebase@%s\n\n内核：Linux %s，已验证 BTF 和闭源 Wi-Fi 6 软件包。\n\nMINI 不内置按键控制，其他五版内置。每个 ZIP 含升级 BIN 和软件包清单。\n' "$SOURCE" "$kernel" > notes.md
           if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -Fxq true; then
             gh release upload "$TAG" --clobber -- "${zips[@]}" SHA256SUMS
           else

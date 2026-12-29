@@ -62,7 +62,8 @@ with tempfile.TemporaryDirectory() as scratch:
             assert run("unsquashfs", "-cat", work / "root.squashfs", path)
     groups = {
         "HONK": {"honk", "luci-app-honk"},
-        "PW&猫咪": {"luci-app-passwall", "luci-app-openclash", "sing-box", "openclash-meta-core"},
+        "PW": {"luci-app-passwall", "luci-i18n-passwall-zh-cn", "sing-box"},
+        "OPENCLASH": {"luci-app-openclash", "openclash-meta-core"},
         "DAED": {"daed", "luci-app-daede", "kmod-xdp-sockets-diag"},
     }
     required |= groups.get(variant, set())

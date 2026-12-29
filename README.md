@@ -2,7 +2,7 @@
 
 每月 1 日 UTC 02:17 检查 chasey-dev 的 `25.12`。按上游完整提交去重。没有新提交时不编译、不重复发布。也可在 Actions 手动触发首次构建。勾选 `mini_only` 可只试编 MINI，产物留在 Actions，不发布。
 
-MINI 镜像检查通过后编译 NOPROXY、HONK、PW&猫咪、DAED。五版均通过检查后，工作流将 ZIP、清单校验值和内核版本发布到本仓库的 Releases。MINI 不内置按键控制，其余四版内置 v7，滑动开关默认关闭。
+MINI 镜像检查通过后编译 NOPROXY、HONK、PW、OPENCLASH、DAED。六版均通过检查后，工作流将 ZIP、清单校验值和内核版本发布到本仓库的 Releases。MINI 不内置按键控制，其余四版内置 v7，滑动开关默认关闭。
 
 ## 启用
 
