@@ -36,7 +36,7 @@ else
 fi
 make defconfig
 grep -Fx CONFIG_KERNEL_DEBUG_INFO_BTF=y .config
-grep -Fx CONFIG_TARGET_mediatek_filogic_DEVICE_cudy_tr3000-256mb-v1=y .config
+grep -Fx CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_cudy_tr3000-256mb-v1=y .config
 grep -Fx CONFIG_PACKAGE_kmod-mt_wifi=y .config
 make -j"$(nproc)"
 PROFILE="$FIRMWARE_PROFILE" python3 "$project/scripts/package-firmware.py" "$VARIANT"
