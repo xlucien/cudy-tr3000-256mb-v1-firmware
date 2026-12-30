@@ -65,7 +65,7 @@ jobs:
             [[ ${#packages[@]} == 1 ]]
             cp -- "${packages[0]}" install-apks/
           done
-          find openwrt/bin/packages -type f \( -name 'libbpf-[0-9]*.apk' -o -name 'libelf[0-9]*-[0-9]*.apk' -o -name 'libxdp-[0-9]*.apk' \) -exec cp -t install-apks/ -- {} +
+          find openwrt/bin/packages -type f \( -name 'libbpf[0-9]*-[0-9]*.apk' -o -name 'libelf[0-9]*-[0-9]*.apk' -o -name 'libxdp-[0-9]*.apk' \) -exec cp -t install-apks/ -- {} +
           cp openwrt/reference/prebuilt-apk/{daed,luci-app-daede,honk,luci-app-honk}-[0-9]*.apk install-apks/
       - uses: actions/upload-artifact@v4
         if: inputs.install_test
