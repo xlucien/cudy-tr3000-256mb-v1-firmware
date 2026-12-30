@@ -47,7 +47,7 @@ jobs:
           printf 'sha=%s\ntag=%s\nneeded=%s\nstamp=%s\n' "$sha" "$tag" "$needed" "$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_OUTPUT"
   mini:
     needs: check
-    if: inputs.noproxy_only != true && needs.check.outputs.needed == 'true'
+    if: inputs.noproxy_only != true && (inputs.mini_only == true || needs.check.outputs.needed == 'true')
     uses: ./.github/workflows/variant.yml
     with:
       variant: MINI

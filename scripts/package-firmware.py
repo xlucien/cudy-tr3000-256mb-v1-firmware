@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as scratch:
     assert re.fullmatch(r"6\.12\.\d+", kernel_version), entries["kernel"]
     assert vmlinux.parent.name == f"linux-{kernel_version}", kernel_version
     required = {"kmod-mt_wifi", "kmod-conninfra", "kmod-warp", "luci-app-mtwifi-cfg"}
-    if variant == "NOPROXY":
+    if variant in {"MINI", "NOPROXY"}:
         required |= {"kmod-sched-bpf", "kmod-veth", "kmod-nft-queue"}
     apps = "aria2 ddns diskman ksmbd minidlna modemband nfs sms-tool-js sqm ttyd usb-printer vsftpd wol zerotier".split()
     if variant != "MINI":
