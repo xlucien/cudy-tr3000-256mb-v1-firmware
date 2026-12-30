@@ -6,6 +6,7 @@ on:
       config: {required: true, type: string}
       sha: {required: true, type: string}
       stamp: {required: true, type: string}
+      install_test: {required: false, type: boolean, default: false}
     secrets:
       build_inputs_key:
         required: false
@@ -53,4 +54,22 @@ jobs:
         with:
           name: firmware-${{ inputs.config }}
           path: output/
+          if-no-files-found: error
+      - name: Collect APKs for offline installation
+        if: inputs.install_test
+        run: |
+          set -euo pipefail
+          mkdir install-apks
+          for name in coreutils-stat ip-full sqlite3-cli ucode-mod-socket v2ray-geoip v2ray-geosite; do
+            mapfile -t packages < <(find openwrt/bin/packages -type f -name "$name-[0-9]*.apk")
+            [[ ${#packages[@]} == 1 ]]
+            cp -- "${packages[0]}" install-apks/
+          done
+          find openwrt/bin/packages -type f \( -name 'libbpf-[0-9]*.apk' -o -name 'libelf[0-9]*-[0-9]*.apk' -o -name 'libxdp-[0-9]*.apk' \) -exec cp -t install-apks/ -- {} +
+          cp openwrt/reference/prebuilt-apk/{daed,luci-app-daede,honk,luci-app-honk}-[0-9]*.apk install-apks/
+      - uses: actions/upload-artifact@v4
+        if: inputs.install_test
+        with:
+          name: noproxy-install-apks
+          path: install-apks/
           if-no-files-found: error

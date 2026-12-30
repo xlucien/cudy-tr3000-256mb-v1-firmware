@@ -2,6 +2,10 @@ name: Cudy TR3000 256MB v1 firmware
 on:
   workflow_dispatch:
     inputs:
+      noproxy_only:
+        description: 'Build NOPROXY with offline install test packages, without publishing'
+        type: boolean
+        default: false
       publish_probe:
         description: 'Verify release permissions using a temporary draft'
         type: boolean
@@ -43,13 +47,25 @@ jobs:
           printf 'sha=%s\ntag=%s\nneeded=%s\nstamp=%s\n' "$sha" "$tag" "$needed" "$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_OUTPUT"
   mini:
     needs: check
-    if: needs.check.outputs.needed == 'true'
+    if: inputs.noproxy_only != true && needs.check.outputs.needed == 'true'
     uses: ./.github/workflows/variant.yml
     with:
       variant: MINI
       config: mini
       sha: ${{ needs.check.outputs.sha }}
       stamp: ${{ needs.check.outputs.stamp }}
+  noproxy_test:
+    needs: check
+    if: inputs.noproxy_only == true
+    uses: ./.github/workflows/variant.yml
+    with:
+      variant: NOPROXY
+      config: noproxy
+      sha: ${{ needs.check.outputs.sha }}
+      stamp: ${{ needs.check.outputs.stamp }}
+      install_test: true
+    secrets:
+      build_inputs_key: ${{ secrets.BUILD_INPUTS_KEY }}
   variants:
     needs: [check, mini]
     if: github.event.inputs.mini_only != 'true'
